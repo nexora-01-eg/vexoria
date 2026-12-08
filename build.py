@@ -1,30 +1,41 @@
 #!/usr/bin/env python3
 """Build index.html from the sources in this folder.
 
-The deployable page is one self-contained file: every stylesheet, script and
-image is inlined. Vercel serves index.html at the root with no build step, so
-the sources are for editing and the built file is for shipping.
+index.html links site.css, upgrade.css, site.js and upgrade.js, and carries the
+monogram inline, so the page is ready to serve as-is (Vercel, any static host).
+`build.py --inline` instead produces vexoria-single-file.html with every asset
+inlined, for dropping into a host as one file.
 """
-import base64, pathlib
+import pathlib, sys
 
 ROOT = pathlib.Path(__file__).parent
 read = lambda p: (ROOT / p).read_text(encoding="utf-8")
 
-out = read("site.template.html")
 # the monogram ships as base64 text so the repo stays text-only
-monogram = "".join((ROOT / "monogram.b64").read_text().split())
+monogram = "data:image/webp;base64," + "".join(read("monogram.b64").split())
 
-out = out.replace("__VEX_MONOGRAM__", "data:image/webp;base64," + monogram, 1)
-out = out.replace("__VEX_SITE_CSS__", read("site.css"), 1)
-out = out.replace("__VEX_SITE_JS__", read("site.js"), 1)
+out = read("site.template.html").replace("__VEX_MONOGRAM__", monogram, 1)
 
-# upgrade layer: styles after the site stylesheet, script after the app
-out = out.replace("</head>", '<style id="vex-upgrade">\n' + read("upgrade.css") + "\n</style>\n</head>", 1)
-out = out.replace("</body>", '<script id="vex-upgrade-js">\n' + read("upgrade.js") + "\n</script>\n</body>", 1)
+if "--inline" in sys.argv:
+    out = out.replace(
+        "<style>__VEX_SITE_CSS__</style>",
+        "<style>\n" + read("site.css") + "\n</style>\n<style id=\"vex-upgrade\">\n" + read("upgrade.css") + "\n</style>", 1)
+    out = out.replace(
+        "<script>__VEX_SITE_JS__</script>",
+        "<script>\n" + read("site.js") + "\n</script>\n<script id=\"vex-upgrade-js\">\n" + read("upgrade.js") + "\n</script>", 1)
+    dest = "vexoria-single-file.html"
+else:
+    out = out.replace(
+        "<style>__VEX_SITE_CSS__</style>",
+        '<link rel="stylesheet" href="site.css">\n<link rel="stylesheet" href="upgrade.css">', 1)
+    out = out.replace(
+        "<script>__VEX_SITE_JS__</script>",
+        '<script src="site.js"></script>\n<script src="upgrade.js"></script>', 1)
+    dest = "index.html"
 
 left = [m for m in ("__VEX_MONOGRAM__", "__VEX_SITE_CSS__", "__VEX_SITE_JS__") if m in out]
 if left:
     raise SystemExit("unreplaced markers: " + ", ".join(left))
 
-(ROOT / "index.html").write_text(out, encoding="utf-8")
-print(f"built index.html — {len(out.encode())/1024:.0f} KB")
+(ROOT / dest).write_text(out, encoding="utf-8")
+print(f"built {dest} — {len(out.encode())/1024:.0f} KB")
