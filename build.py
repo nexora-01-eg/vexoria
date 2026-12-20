@@ -27,10 +27,10 @@ if "--inline" in sys.argv:
 else:
     out = out.replace(
         "<style>__VEX_SITE_CSS__</style>",
-        '<link rel="stylesheet" href="site.css">\n<link rel="stylesheet" href="upgrade.css">', 1)
+        '<link rel="stylesheet" href="site.css?v=2">\n<link rel="stylesheet" href="upgrade.css?v=2">', 1)
     out = out.replace(
         "<script>__VEX_SITE_JS__</script>",
-        '<script src="site.js"></script>\n<script src="upgrade.js"></script>', 1)
+        '<script src="site.js?v=2"></script>\n<script src="upgrade.js?v=2"></script>', 1)
     dest = "index.html"
 
 left = [m for m in ("__VEX_MONOGRAM__", "__VEX_SITE_CSS__", "__VEX_SITE_JS__") if m in out]
