@@ -991,7 +991,7 @@ function buildProducts(){
       const pName = isAR?p.ar:p.en;
       const imgNo = ('0'+(flatBase[di]+pi+1)).slice(-2);
       return `<div class="prod-card" onclick="openProdInner(${di},${pi})">
-        <div class="prod-cover"><img src="covers/sys-${imgNo}.webp" alt="${p.en.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" width="800" height="1000" loading="lazy" decoding="async"></div>
+        <div class="prod-cover"><img src="covers/sys-${imgNo}.webp" alt="${p.en.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" width="800" height="1000" loading="${flatBase[di]+pi<12?'eager':'lazy'}" decoding="async"></div>
         <div class="prod-body">
           <div class="prod-name${isAR?' ar':''}">${pName}</div>
           <div class="prod-goal${isAR?' ar':''}">${isAR?p.goal_ar:p.goal_en}</div>
