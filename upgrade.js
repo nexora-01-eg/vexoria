@@ -417,7 +417,12 @@
         var old = wrap.querySelector('.pi-cover'); if (old) old.remove();
         var box = document.createElement('div');
         box.className = 'pi-cover';
-        box.innerHTML = makeCoverSVG(di, pi, PRODUCTS[di][pi].en, DOMAINS[di].en);
+        var flat = 0;
+        for (var k = 0; k < di; k++) flat += DOMAINS[k].count;
+        flat += pi;
+        var no = ('0' + (flat + 1)).slice(-2);
+        box.innerHTML = '<img src="covers/sys-' + no + '.webp" width="800" height="1000" '
+          + 'alt="' + PRODUCTS[di][pi].en.replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '">';
         wrap.insertBefore(box, wrap.firstChild);
       } catch(e){ console.warn('cover', e); }
     };

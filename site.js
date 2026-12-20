@@ -873,7 +873,6 @@ const HOT = SALES.map(domSales => {
   domSales.forEach((v,i)=>{if(v>domSales[maxIdx])maxIdx=i;});
   return maxIdx;
 });
-const ART_VIEWS = [1847,2103,1562,983,1274,761,1432,895,2041,1187,673,1356,445,1823,712,1094,1567,389];
 
 const ARTICLE_CONTENT = {
   0: {
@@ -984,30 +983,21 @@ function buildSysGrid(){
 }
 
 function buildProducts(){
+  const flatBase=[];let acc=0;DOMAINS.forEach(d=>{flatBase.push(acc);acc+=d.count;});
   document.getElementById('productsContainer').innerHTML = DOMAINS.map((d,di)=>{
     const prods = PRODUCTS[di];
     const cards = prods.map((p,pi)=>{
-      const s = p.stars;
-      const full = Math.floor(s);
       const bp = (BASIC_P[di]||[])[pi]||22;
       const pName = isAR?p.ar:p.en;
-      const sold = (SALES[di]||[])[pi]||52;
-      const days = (URGENCY_DAYS[di]||[])[pi]||14;
-      const isHot = HOT[di]===pi;
-      const soldTxt = isAR?`${sold} نسخةٌ بِيعَت`:`${sold} sold`;
-      const urgTxt = isAR?`⏱ السعرُ ساري ${days} أيَّام فقط`:`⏱ Price valid ${days} days only`;
+      const imgNo = ('0'+(flatBase[di]+pi+1)).slice(-2);
       return `<div class="prod-card" onclick="openProdInner(${di},${pi})">
-        ${isHot?`<div class="hot-badge">${isAR?'الأكثرُ طلباً':'HOT THIS WEEK'}</div>`:''}
-        <div class="prod-cover">${makeCoverSVG(di,pi,p.en,d.en)}</div>
+        <div class="prod-cover"><img src="covers/sys-${imgNo}.webp" alt="${p.en.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" width="800" height="1000" loading="lazy" decoding="async"></div>
         <div class="prod-body">
           <div class="prod-name${isAR?' ar':''}">${pName}</div>
           <div class="prod-goal${isAR?' ar':''}">${isAR?p.goal_ar:p.goal_en}</div>
           <div class="prod-meta">
-            <div class="prod-stars"><span class="stars">${'★'.repeat(full)}${'☆'.repeat(5-full)}</span><span class="stars-num">${s}</span></div>
             <div class="prod-price">$${bp}</div>
           </div>
-          <div class="sales-counter"><span>${soldTxt}</span><div class="sales-bar"><div class="sales-bar-fill" style="width:${Math.min(sold,100)}%"></div></div></div>
-          <div class="urgency-tag">${urgTxt}</div>
           <div class="prod-actions">
             <button class="prod-btn primary" onclick="event.stopPropagation();openModal('${pName.replace(/'/g,"\\'")}','${bp}')">${isAR?'عربيّ':'Arabic'}</button>
             <button class="prod-btn" onclick="event.stopPropagation();openModal('${pName.replace(/'/g,"\\'")}','${bp}')">${isAR?'إنجليزيّ':'English'}</button>
@@ -1139,7 +1129,6 @@ function buildAbout(){
 }
 
 function buildArticles(){
-  const views = ART_VIEWS;
   const featured = new Set([0,7,14]); // 3 featured articles randomly spread
   document.getElementById('articlesGrid').innerHTML = ARTICLES.map((a,i)=>`
     <div class="${featured.has(i)?'article-card article-pinned':'article-card'}" onclick="openArticle(${i})">
@@ -1148,7 +1137,6 @@ function buildArticles(){
       <p class="art-excerpt${isAR?' ar':''}">${isAR?a.exc_ar:a.exc_en}</p>
       <div class="art-meta">
         <span>${a.date} · ${a.read}</span>
-        <span class="art-views">${views[i]||847} ${isAR?'قراءة':'reads'}</span>
         <span class="art-read">${isAR?'اقرأ ←':'READ →'}</span>
       </div>
     </div>`).join('');
@@ -1338,32 +1326,6 @@ function submitEmail(){
   document.getElementById('emailInput').value='';
   document.getElementById('emailInput').placeholder=isAR?'✓ شكراً — وصلَ طلبُك':'✓ Thank you — you are in';
 }
-
-// ════ EXIT INTENT ════
-let exitShown=false;
-document.addEventListener('mouseleave',e=>{
-  if(e.clientY<=0&&!exitShown){
-    exitShown=true;
-    const ep=document.getElementById('exitPopup');
-    const et=document.getElementById('exitTitle');
-    const es=document.getElementById('exitSub');
-    const eb=document.getElementById('exitBtn');
-    const ed=document.getElementById('exitDismiss');
-    if(isAR){
-      et.innerHTML='احصلْ على <em>نسخةٍ تجريبيَّة</em><br>قبلَ أن تغادر.';
-      es.textContent='اختَرْ أيَّ نظام — نُرسِلُه مباشرةً على تيليجرام.';
-      eb.textContent='احصلْ على النسخةِ التجريبيَّة';
-      ed.textContent='لا شكراً، سأكملُ التصفُّح';
-    } else {
-      et.innerHTML='Get a <em>free trial system</em><br>before you go.';
-      es.textContent='Choose any system — we send it directly on Telegram.';
-      eb.textContent='GET FREE TRIAL';
-      ed.textContent="No thanks, I'll continue browsing";
-    }
-    ep.classList.add('open');
-  }
-});
-function closeExit(){document.getElementById('exitPopup').classList.remove('open');}
 
 // ════ CURSOR ════
 const cur=document.getElementById('cur'),curR=document.getElementById('curR');
