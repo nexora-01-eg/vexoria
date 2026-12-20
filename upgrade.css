@@ -256,3 +256,6 @@ html[dir="rtl"] .menu-toggle{right:auto;left:20px}
   .sec-title{white-space:normal!important}
   .prod-inner-title,.prod-inner-goal{max-width:100%!important}
 }
+
+/* empty grid cells must not paint as empty cards */
+.products-grid{background:transparent}
